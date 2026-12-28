@@ -40,6 +40,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     implementation(libs.serialization.kxSerialization)
+    implementation(libs.koin.core)
 
 
     //Projects =====================================================================================

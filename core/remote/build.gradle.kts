@@ -39,6 +39,7 @@ dependencies {
 
     // Libraries ====================================================================================
     implementation(libs.serialization.kxSerialization)
+    implementation(libs.koin.core)
     api(libs.network.ktorClient.core)
     implementation(libs.network.ktorClient.okhttp)
 }

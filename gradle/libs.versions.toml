@@ -10,6 +10,8 @@ material = "1.13.0"
 kxSerialization = "1.10.0"
 kxSerializationPlugin = "2.3.10"
 ktor = "3.4.1"
+koin = "4.0.0"
+lifecycle = "2.8.7"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -21,6 +23,12 @@ material = { group = "com.google.android.material", name = "material", version.r
 serialization-kxSerialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kxSerialization" }
 network-ktorClient-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 network-ktorClient-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+# Koin
+koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin" }
+koin-core = { group = "io.insert-koin", name = "koin-core", version.ref = "koin" }
+koin-compose = { group = "io.insert-koin", name = "koin-androidx-compose", version.ref = "koin" }
+# Lifecycle
+lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
