@@ -94,22 +94,24 @@ private fun ArticleList(
     errorRes: Int?,
     onArticleClick: (Article) -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Column(modifier = Modifier.fillMaxSize()) {
         if (errorRes != null) {
-            item(key = "error") {
-                Text(
-                    text = stringResource(R.string.home_showing_saved, stringResource(errorRes)),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+            // Outside the list, which would otherwise keep its position and leave this off-screen.
+            Text(
+                text = stringResource(R.string.home_showing_saved, stringResource(errorRes)),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)
+            )
         }
-        items(articles, key = { it.url }) { article ->
-            ArticleCard(article, onClick = { onArticleClick(article) })
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(articles, key = { it.url }) { article ->
+                ArticleCard(article, onClick = { onArticleClick(article) })
+            }
         }
     }
 }
