@@ -14,4 +14,7 @@
     <string name="detail_not_found">This article is no longer available.</string>
     <string name="detail_read_full">Read the full article</string>
     <string name="detail_no_browser">No app found to open the link.</string>
+    <string name="home_title">News</string>
+    <string name="detail_back">Back</string>
+    <string name="detail_share">Share</string>
 </resources>

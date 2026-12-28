@@ -1,38 +1,49 @@
 package com.oglcnkrty.feature.home.feed
 
-import android.text.format.DateUtils
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import com.oglcnkrty.core.common.ui.LoadingView
+import com.oglcnkrty.core.common.error.AppException
 import com.oglcnkrty.core.common.ui.MessageView
+import com.oglcnkrty.core.common.ui.iconRes
 import com.oglcnkrty.core.common.ui.messageRes
 import com.oglcnkrty.core.domain.model.Article
 import com.oglcnkrty.core.domain.model.NewsCategory
 import com.oglcnkrty.feature.home.R
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import org.koin.androidx.compose.koinViewModel
+import com.oglcnkrty.core.common.R as CommonR
 
 @Composable
 fun HomeScreen(
@@ -42,22 +53,49 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     Column(modifier = modifier.fillMaxSize()) {
-        CategoryRow(selected = uiState.category, onSelect = viewModel::onCategorySelected)
-        HeadlinesContent(uiState, onArticleClick, onRefresh = viewModel::refresh)
+        HomeTopBar()
+        CategoryTabs(selected = uiState.category, onSelect = viewModel::onCategorySelected)
+        // A new category starts at the top of its own list.
+        key(uiState.category) {
+            HeadlinesContent(uiState, onArticleClick, onRefresh = viewModel::refresh)
+        }
     }
 }
 
+/** Not a TopAppBar: its fixed height cuts off two lines of text at large font sizes. */
 @Composable
-private fun CategoryRow(selected: NewsCategory, onSelect: (NewsCategory) -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+private fun HomeTopBar() {
+    val locale = Locale.getDefault()
+    val today = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+        .format(Date())
+    Column(
+        modifier = Modifier
+            .statusBarsPadding()
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
     ) {
-        items(NewsCategory.entries) { category ->
-            FilterChip(
+        Text(
+            text = stringResource(R.string.home_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() }
+        )
+        Text(
+            text = today,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CategoryTabs(selected: NewsCategory, onSelect: (NewsCategory) -> Unit) {
+    PrimaryScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = 4.dp, minTabWidth = 72.dp) {
+        NewsCategory.entries.forEach { category ->
+            Tab(
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                label = { Text(stringResource(category.labelRes())) }
+                text = { Text(stringResource(category.labelRes())) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -72,7 +110,7 @@ private fun HeadlinesContent(
 ) {
     val error = uiState.error
     if (uiState.articles.isEmpty() && uiState.isLoading) {
-        LoadingView()
+        HeadlinesSkeleton()
         return
     }
     PullToRefreshBox(
@@ -81,9 +119,17 @@ private fun HeadlinesContent(
         modifier = Modifier.fillMaxSize()
     ) {
         when {
-            uiState.articles.isNotEmpty() -> ArticleList(uiState.articles, error?.messageRes(), onArticleClick)
-            error != null -> MessageView(stringResource(error.messageRes()), onRetry = onRefresh)
-            else -> MessageView(stringResource(R.string.home_empty), onRetry = onRefresh)
+            uiState.articles.isNotEmpty() -> ArticleList(uiState.articles, error, onArticleClick)
+            error != null -> MessageView(
+                message = stringResource(error.messageRes()),
+                icon = error.iconRes(),
+                onRetry = onRefresh
+            )
+            else -> MessageView(
+                message = stringResource(R.string.home_empty),
+                icon = CommonR.drawable.ic_news,
+                onRetry = onRefresh
+            )
         }
     }
 }
@@ -91,72 +137,58 @@ private fun HeadlinesContent(
 @Composable
 private fun ArticleList(
     articles: List<Article>,
-    errorRes: Int?,
+    error: AppException?,
     onArticleClick: (Article) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        if (errorRes != null) {
-            // Outside the list, which would otherwise keep its position and leave this off-screen.
-            Text(
-                text = stringResource(R.string.home_showing_saved, stringResource(errorRes)),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)
-            )
-        }
+    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // Outside the list, which would otherwise keep its position and leave this off-screen.
+        if (error != null) SavedNewsBanner(error)
         LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            items(articles, key = { it.url }) { article ->
-                ArticleCard(article, onClick = { onArticleClick(article) })
+            itemsIndexed(articles, key = { _, article -> article.url }) { index, article ->
+                Column(modifier = Modifier.readableWidth()) {
+                    if (index == 0) {
+                        LeadArticle(article, onClick = { onArticleClick(article) })
+                    } else {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        ArticleRow(article, onClick = { onArticleClick(article) })
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ArticleCard(article: Article, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        if (article.imageUrl != null) {
-            AsyncImage(
-                model = article.imageUrl,
+private fun SavedNewsBanner(error: AppException) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+            .readableWidth()
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(error.iconRes()),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = stringResource(R.string.home_showing_saved, stringResource(error.messageRes())),
+                style = MaterialTheme.typography.bodyMedium
             )
         }
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(text = article.title, style = MaterialTheme.typography.titleMedium)
-            if (article.description.isNotEmpty()) {
-                Text(
-                    text = article.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            ArticleMeta(article)
-        }
     }
-}
-
-/** Source name and how long ago the article was published. */
-@Composable
-internal fun ArticleMeta(article: Article) {
-    val time = article.publishedAtMillis.takeIf { it > 0 }
-        ?.let { DateUtils.getRelativeTimeSpanString(it).toString() }
-    Text(
-        text = listOfNotNull(article.sourceName.ifEmpty { null }, time).joinToString(" · "),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 private fun NewsCategory.labelRes(): Int = when (this) {

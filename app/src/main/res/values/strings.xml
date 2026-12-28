@@ -3,5 +3,4 @@
     <string name="app_name">NewsApp</string>
     <string name="tab_news">News</string>
     <string name="tab_profile">Profile</string>
-    <string name="action_back">Back</string>
 </resources>

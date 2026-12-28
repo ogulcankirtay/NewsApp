@@ -24,7 +24,9 @@ type-safe project accessors, and connected at runtime with Koin.
 - **Saved headlines**: the last downloaded news stay readable without a connection. Headlines newer
   than 15 minutes are not downloaded again on their own, to save the daily API quota.
 - **Profile** with the user's details and sign-out
-- Loading, empty and error states with a retry button, dark theme, English and Turkish texts
+- **Share** an article from the detail screen
+- Skeleton loading, empty and error states with a retry button
+- Light and dark theme, large font sizes, side navigation on wide screens, English and Turkish texts
 
 DummyJSON is a public test service with fake users. Replace `UserRemoteDataSourceImpl` with a real
 backend before using the login for anything else.
@@ -38,6 +40,7 @@ These were taken against a local mock server, so the headlines are sample data.
   <img src="docs/screenshots/home.png" width="200" alt="News feed" />
   <img src="docs/screenshots/detail.png" width="200" alt="Article detail" />
   <img src="docs/screenshots/profile.png" width="200" alt="Profile" />
+  <img src="docs/screenshots/home_dark.png" width="200" alt="News feed in dark theme" />
 </p>
 
 ## Tech stack
