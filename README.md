@@ -1,61 +1,64 @@
 # NewsApp
 
-A multi-module Android news app in Kotlin, built on a Clean Architecture foundation with feature modules and a Ktor networking layer.
+A multi-module Android news app in Kotlin, built with Clean Architecture, Jetpack Compose and a Ktor networking layer.
 
-![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.3.10-7F52FF?logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-minSdk%2024%20%7C%20targetSdk%2036-3DDC84?logo=android&logoColor=white)
-![Gradle](https://img.shields.io/badge/Gradle-8.13%20(Kotlin%20DSL)-02303A?logo=gradle&logoColor=white)
+![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
 ![Ktor](https://img.shields.io/badge/Ktor%20Client-3.4.1-087CFA?logo=ktor&logoColor=white)
-![Status](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 ## Overview
 
-NewsApp is an early-stage Android project whose main focus so far is the **project structure**: the
-codebase is split into independent Gradle modules for core layers (`domain`, `data`, `remote`,
-`local`, `common`) and for user-facing features (`auth`, `home`, `profile`). Dependencies are
-declared through a Gradle version catalog and wired with type-safe project accessors.
-
-The project is under active development. The architectural skeleton and the first data flow (a
-user repository backed by a Ktor HTTP client) are in place, while the news screens and the news
-API integration have not been implemented yet.
+NewsApp shows the latest headlines by category. The codebase is split into independent Gradle modules
+for core layers (`domain`, `data`, `remote`, `local`, `common`) and for user-facing features
+(`auth`, `home`, `profile`). Dependencies are declared through a Gradle version catalog, wired with
+type-safe project accessors, and connected at runtime with Koin.
 
 ## Features
 
-Implemented so far:
+- **Login** with a demo account from [DummyJSON](https://dummyjson.com/docs/auth). The session is
+  kept until the user signs out.
+- **News feed** from [GNews](https://gnews.io) with nine categories and pull-to-refresh. Turkish
+  devices get news from Turkey, other devices get US news in English.
+- **Article detail** with a button that opens the full article in the browser
+- **Saved headlines**: the last downloaded news stay readable without a connection. Headlines newer
+  than 15 minutes are not downloaded again on their own, to save the daily API quota.
+- **Profile** with the user's details and sign-out
+- Loading, empty and error states with a retry button, dark theme, English and Turkish texts
 
-- **Modular project layout** with nine Gradle modules (`app`, five `core` modules, three `feature` modules)
-- **Domain layer** with a `User` model and a `UserRepository` contract
-- **Data layer** with `UserRepositoryImpl` and a remote data source that fetches a user over HTTP and
-  decodes the JSON response with kotlinx.serialization
-- **Networking module** exposing the Ktor client (OkHttp engine) to other modules
-- **Login feature** with a `LoginViewModel` that requests a user through the repository
+DummyJSON is a public test service with fake users. Replace `UserRemoteDataSourceImpl` with a real
+backend before using the login for anything else.
 
-Planned (modules exist, implementation pending):
+## Screenshots
 
-- Login screen UI in `feature:auth`
-- News feed in `feature:home`
-- User profile in `feature:profile`
-- Local persistence in `core:local`
+These were taken against a local mock server, so the headlines are sample data.
+
+<p align="center">
+  <img src="docs/screenshots/login.png" width="200" alt="Login screen" />
+  <img src="docs/screenshots/home.png" width="200" alt="News feed" />
+  <img src="docs/screenshots/detail.png" width="200" alt="Article detail" />
+  <img src="docs/screenshots/profile.png" width="200" alt="Profile" />
+</p>
 
 ## Tech stack
 
 | Area | Technology |
 | --- | --- |
-| Language | Kotlin 2.0.21 (JVM target 11) |
+| Language | Kotlin 2.3.10 (JVM target 11) |
 | Build | Gradle 8.13, Android Gradle Plugin 8.13.2, Kotlin DSL, version catalog (`libs.versions.toml`) |
-| Networking | Ktor Client 3.4.1 (`ktor-client-core`, `ktor-client-okhttp`) |
-| Serialization | kotlinx.serialization JSON 1.10.0 |
-| Async | Kotlin coroutines (`suspend` repository functions, `viewModelScope`) |
-| Presentation | AndroidX `ViewModel`, AppCompat, Material Components |
-| Testing | JUnit 4, AndroidX Test, Espresso (template tests) |
-| SDK | minSdk 24, targetSdk / compileSdk 36 |
+| UI | Jetpack Compose, Material 3, Navigation Compose, Coil |
+| Presentation | AndroidX `ViewModel`, `StateFlow` |
+| Dependency injection | Koin |
+| Networking | Ktor Client (OkHttp engine), kotlinx.serialization |
+| Local storage | Room (headlines), DataStore (session) |
+| Testing | JUnit 4, coroutines-test, Ktor MockEngine, Compose UI test |
 
 ## Architecture
 
 The app follows Clean Architecture with a modular split. Feature modules depend only on
 `core:domain` (models and repository interfaces) and `core:common`. `core:data` implements the
 domain contracts and delegates to `core:remote` (Ktor) and `core:local`. The `app` module assembles
-every core and feature module.
+every core and feature module and holds the navigation.
 
 ```mermaid
 flowchart LR
@@ -63,45 +66,39 @@ flowchart LR
     Features --> Domain["core:domain<br/>models + repository interfaces"]
     App --> Data["core:data<br/>repository implementations"]
     Data --> Domain
-    Data --> Remote["core:remote<br/>Ktor HttpClient"]
-    Data --> Local["core:local<br/>local storage"]
-    Features --> Common["core:common"]
+    Data --> Remote["core:remote<br/>Ktor HttpClient, API key"]
+    Data --> Local["core:local<br/>Room + DataStore"]
+    Features --> Common["core:common<br/>errors + shared UI"]
     Data --> Common
+    Domain --> Common
 ```
 
-## Package structure
-
-```
-NewsApp/
-├── app/                      # Application module, assembles all modules
-├── core/
-│   ├── common/               # Shared utilities and resources
-│   ├── domain/               # model/User, repository/UserRepository
-│   ├── data/                 # datasource/UserRemoteDataSource(Impl), repository/UserRepositoryImpl
-│   ├── remote/               # Rest/HttpClient (Ktor)
-│   └── local/                # Local data source (placeholder)
-├── feature/
-│   ├── auth/                 # login/LoginScreen, login/LoginViewModel
-│   ├── home/                 # News feed (placeholder)
-│   └── profile/              # Profile (placeholder)
-└── gradle/libs.versions.toml # Version catalog
-```
-
-Base package: `com.oglcnkrty`.
+The data layer turns expected failures into an `AppException`, and the screens show the matching
+message. The feed always reads from Room; a refresh only replaces the stored rows.
 
 ## Getting started
 
 ### Prerequisites
 
 - A recent Android Studio release that supports AGP 8.13
-- JDK 17 to run Gradle (the source code targets Java 11)
+- JDK 17 or 21 to run Gradle. Gradle 8.13 does not run on JDK 24 or newer, so set `JAVA_HOME` if
+  that is your default.
 - Android SDK Platform 36
 
 ### API key
 
-The current code does not use a news API or an API key yet. The remote data source points to a
-placeholder endpoint (`www.example.com/user/{id}`). When a news API is added, keep its key out of
-version control, for example in `local.properties`, and expose it to the code through `BuildConfig`.
+1. Get a free key at [gnews.io](https://gnews.io). The free plan is for non-commercial use, allows
+   100 requests a day, and delays articles by 12 hours.
+2. Add it to `local.properties` in the project root. Git ignores this file.
+
+   ```properties
+   gnews.apiKey=YOUR_KEY
+   ```
+
+3. Rebuild the app.
+
+The project builds without a key too; the feed then explains that the key is missing. The key ends
+up inside the APK, so do not publish an APK built with a key you want to keep private.
 
 ### Build and run
 
@@ -111,21 +108,15 @@ cd NewsApp
 ./gradlew assembleDebug
 ```
 
-Or open the project in Android Studio, let Gradle sync, and run the `app` configuration on an
-emulator or device running Android 7.0 (API 24) or newer.
+Or open the project in Android Studio and run the `app` configuration on an emulator or device with
+Android 7.0 (API 24) or newer. Sign in with the demo account shown on the login screen.
 
-> Note: the project is a work in progress. The app module does not declare a launcher activity yet,
-> and parts of the login feature are still being written, so the build may not succeed until those
-> pieces are finished.
+### Tests
 
-## Screenshots
-
-<!-- Add screenshots here once the news screens are implemented, e.g.:
-<p align="center">
-  <img src="docs/screenshots/home.png" width="250" />
-  <img src="docs/screenshots/login.png" width="250" />
-</p>
--->
+```bash
+./gradlew testDebugUnitTest          # unit tests
+./gradlew connectedDebugAndroidTest  # database and login screen tests, needs a device
+```
 
 ## Author
 
