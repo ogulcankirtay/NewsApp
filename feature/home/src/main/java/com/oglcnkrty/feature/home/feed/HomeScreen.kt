@@ -3,6 +3,7 @@ package com.oglcnkrty.feature.home.feed
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +50,7 @@ import com.oglcnkrty.core.common.R as CommonR
 fun HomeScreen(
     onArticleClick: (Article) -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,7 +59,7 @@ fun HomeScreen(
         CategoryTabs(selected = uiState.category, onSelect = viewModel::onCategorySelected)
         // A new category starts at the top of its own list.
         key(uiState.category) {
-            HeadlinesContent(uiState, onArticleClick, onRefresh = viewModel::refresh)
+            HeadlinesContent(uiState, contentPadding, onArticleClick, onRefresh = viewModel::refresh)
         }
     }
 }
@@ -105,6 +107,7 @@ private fun CategoryTabs(selected: NewsCategory, onSelect: (NewsCategory) -> Uni
 @Composable
 private fun HeadlinesContent(
     uiState: HomeUiState,
+    contentPadding: PaddingValues,
     onArticleClick: (Article) -> Unit,
     onRefresh: () -> Unit
 ) {
@@ -119,7 +122,8 @@ private fun HeadlinesContent(
         modifier = Modifier.fillMaxSize()
     ) {
         when {
-            uiState.articles.isNotEmpty() -> ArticleList(uiState.articles, error, onArticleClick)
+            uiState.articles.isNotEmpty() ->
+                ArticleList(uiState.articles, error, contentPadding, onArticleClick)
             error != null -> MessageView(
                 message = stringResource(error.messageRes()),
                 icon = error.iconRes(),
@@ -138,6 +142,7 @@ private fun HeadlinesContent(
 private fun ArticleList(
     articles: List<Article>,
     error: AppException?,
+    contentPadding: PaddingValues,
     onArticleClick: (Article) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -145,6 +150,7 @@ private fun ArticleList(
         if (error != null) SavedNewsBanner(error)
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = contentPadding,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             itemsIndexed(articles, key = { _, article -> article.url }) { index, article ->

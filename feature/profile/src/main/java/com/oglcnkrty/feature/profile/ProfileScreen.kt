@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -52,6 +53,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
     viewModel: ProfileViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,6 +80,7 @@ fun ProfileScreen(
                 ProfileContent(
                     user = user,
                     error = uiState.error?.let { stringResource(it.messageRes()) },
+                    contentPadding = contentPadding,
                     onLogout = { askLogout = true }
                 )
             }
@@ -95,11 +98,17 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileContent(user: User, error: String?, onLogout: () -> Unit) {
+private fun ProfileContent(
+    user: User,
+    error: String?,
+    contentPadding: PaddingValues,
+    onLogout: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(

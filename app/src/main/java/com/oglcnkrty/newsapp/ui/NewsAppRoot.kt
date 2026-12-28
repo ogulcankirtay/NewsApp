@@ -3,18 +3,16 @@ package com.oglcnkrty.newsapp.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,15 +42,15 @@ import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 
 @Serializable
-private data object HomeRoute
+internal data object HomeRoute
 
 @Serializable
-private data object ProfileRoute
+internal data object ProfileRoute
 
 @Serializable
 private data class ArticleRoute(val url: String)
 
-private enum class Tab(val route: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+internal enum class Tab(val route: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     HOME(HomeRoute, R.string.tab_news, CommonR.drawable.ic_news),
     PROFILE(ProfileRoute, R.string.tab_profile, R.drawable.ic_person)
 }
@@ -88,45 +86,35 @@ private fun SignedInContent() {
         Scaffold(
             // Every screen draws its own top bar and handles the insets behind it.
             contentWindowInsets = WindowInsets(0),
-            bottomBar = { if (currentTab != null && !useRail) BottomTabs(currentTab, onTabClick) }
+            bottomBar = { if (currentTab != null && !useRail) FloatingTabBar(currentTab, onTabClick) }
         ) { padding ->
-            Row(
-                modifier = Modifier
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-            ) {
+            // The bar floats above the lists, so they get its height as extra space at the end.
+            Row {
                 if (currentTab != null && useRail) SideTabs(currentTab, onTabClick)
-                AppNavHost(navController, Modifier.weight(1f))
+                AppNavHost(navController, padding, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun AppNavHost(navController: NavHostController, modifier: Modifier) {
+private fun AppNavHost(
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+    modifier: Modifier
+) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
         composable<HomeRoute> {
-            HomeScreen(onArticleClick = { navController.navigate(ArticleRoute(it.url)) })
+            HomeScreen(
+                onArticleClick = { navController.navigate(ArticleRoute(it.url)) },
+                contentPadding = contentPadding
+            )
         }
-        composable<ProfileRoute> { ProfileScreen() }
+        composable<ProfileRoute> { ProfileScreen(contentPadding = contentPadding) }
         composable<ArticleRoute> { entry ->
             ArticleDetailScreen(
                 articleUrl = entry.toRoute<ArticleRoute>().url,
                 onBack = { navController.navigateUp() }
-            )
-        }
-    }
-}
-
-@Composable
-private fun BottomTabs(currentTab: Tab, onTabClick: (Tab) -> Unit) {
-    NavigationBar {
-        Tab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = tab == currentTab,
-                onClick = { onTabClick(tab) },
-                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                label = { Text(stringResource(tab.label)) }
             )
         }
     }
@@ -141,7 +129,11 @@ private fun SideTabs(currentTab: Tab, onTabClick: (Tab) -> Unit) {
                 selected = tab == currentTab,
                 onClick = { onTabClick(tab) },
                 icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                label = { Text(stringResource(tab.label)) }
+                label = { Text(stringResource(tab.label)) },
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                    indicatorColor = MaterialTheme.colorScheme.primary
+                )
             )
         }
         Spacer(Modifier.weight(1f))
