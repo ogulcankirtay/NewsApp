@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profile_logout">Sign out</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_username">Username</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_logout_question">Sign out of your account?</string>
+    <string name="profile_logout_text">You will need to sign in again to read the news.</string>
+    <string name="profile_cancel">Cancel</string>
 </resources>

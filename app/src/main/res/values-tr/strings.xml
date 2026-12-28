@@ -2,5 +2,4 @@
 <resources>
     <string name="tab_news">Haberler</string>
     <string name="tab_profile">Profil</string>
-    <string name="action_back">Geri</string>
 </resources>

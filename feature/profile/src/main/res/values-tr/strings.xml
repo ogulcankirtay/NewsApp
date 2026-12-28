@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profile_logout">Çıkış yap</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_username">Kullanıcı adı</string>
+    <string name="profile_email">E-posta</string>
+    <string name="profile_logout_question">Hesabınızdan çıkılsın mı?</string>
+    <string name="profile_logout_text">Haberleri okumak için yeniden giriş yapmanız gerekecek.</string>
+    <string name="profile_cancel">Vazgeç</string>
 </resources>

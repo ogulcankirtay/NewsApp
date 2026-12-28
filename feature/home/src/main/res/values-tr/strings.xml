@@ -14,4 +14,7 @@
     <string name="detail_not_found">Bu haber artık mevcut değil.</string>
     <string name="detail_read_full">Haberin tamamını oku</string>
     <string name="detail_no_browser">Bağlantıyı açacak bir uygulama bulunamadı.</string>
+    <string name="home_title">Haberler</string>
+    <string name="detail_back">Geri</string>
+    <string name="detail_share">Paylaş</string>
 </resources>

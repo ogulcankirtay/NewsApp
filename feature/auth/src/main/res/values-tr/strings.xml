@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="login_title">Giriş yap</string>
+    <string name="login_title">Tekrar hoş geldiniz</string>
     <string name="login_username">Kullanıcı adı</string>
     <string name="login_password">Şifre</string>
     <string name="login_button">Giriş yap</string>
-    <string name="login_demo_hint">Demo hesabı: emilys / emilyspass</string>
+    <string name="login_demo_hint">Sadece göz mü atıyorsunuz?</string>
+    <string name="login_subtitle">Günün haberlerini okumak için giriş yapın.</string>
+    <string name="login_show_password">Şifreyi göster</string>
+    <string name="login_hide_password">Şifreyi gizle</string>
+    <string name="login_demo_button">Demo hesabını doldur</string>
 </resources>
