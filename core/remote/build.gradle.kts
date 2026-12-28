@@ -1,7 +1,8 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.serilazitation.kxSerialization)
 }
 
 android {
@@ -15,6 +16,15 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // The key is read from local.properties, which is never committed.
+        val localProperties = Properties().apply {
+            val content = providers.fileContents(
+                rootProject.layout.projectDirectory.file("local.properties")
+            ).asText.orNull
+            if (content != null) load(content.reader())
+        }
+        val gnewsApiKey = localProperties.getProperty("gnews.apiKey", "").trim()
+        buildConfigField("String", "GNEWS_API_KEY", "\"$gnewsApiKey\"")
     }
 
     buildTypes {
@@ -26,19 +36,21 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    buildFeatures {
+        buildConfig = true
+    }
+}
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-
-    // Libraries ====================================================================================
+    //Libraries ====================================================================================
     implementation(libs.serialization.kxSerialization)
+    implementation(libs.koin.core)
     api(libs.network.ktorClient.core)
     implementation(libs.network.ktorClient.okhttp)
 }

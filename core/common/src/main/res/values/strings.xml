@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_retry">Try again</string>
+    <string name="error_no_connection">Could not connect. Check your internet connection.</string>
+    <string name="error_invalid_credentials">Wrong username or password.</string>
+    <string name="error_missing_api_key">No news API key is set. Add gnews.apiKey to local.properties and rebuild the app.</string>
+    <string name="error_invalid_api_key">The news API rejected the API key. Check gnews.apiKey in local.properties.</string>
+    <string name="error_quota_exceeded">The news API request limit has been reached. Try again later.</string>
+    <string name="error_server">Something went wrong on the server. Try again later.</string>
+</resources>
