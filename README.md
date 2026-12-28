@@ -36,11 +36,11 @@ backend before using the login for anything else.
 These were taken against a local mock server, so the headlines are sample data.
 
 <p align="center">
-  <img src="docs/screenshots/login.png" width="200" alt="Login screen" />
-  <img src="docs/screenshots/home.png" width="200" alt="News feed" />
-  <img src="docs/screenshots/detail.png" width="200" alt="Article detail" />
-  <img src="docs/screenshots/profile.png" width="200" alt="Profile" />
-  <img src="docs/screenshots/home_dark.png" width="200" alt="News feed in dark theme" />
+  <img src="docs/screenshots/sign_in.png" width="19%" alt="Login screen" />
+  <img src="docs/screenshots/feed_light.png" width="19%" alt="News feed" />
+  <img src="docs/screenshots/feed_dark.png" width="19%" alt="News feed in dark theme" />
+  <img src="docs/screenshots/article.png" width="19%" alt="Article detail" />
+  <img src="docs/screenshots/account.png" width="19%" alt="Profile" />
 </p>
 
 ## Tech stack
