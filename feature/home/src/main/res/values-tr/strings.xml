@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_general">Genel</string>
+    <string name="category_world">Dünya</string>
+    <string name="category_nation">Ülke</string>
+    <string name="category_business">Ekonomi</string>
+    <string name="category_technology">Teknoloji</string>
+    <string name="category_entertainment">Eğlence</string>
+    <string name="category_sports">Spor</string>
+    <string name="category_science">Bilim</string>
+    <string name="category_health">Sağlık</string>
+    <string name="home_empty">Bu kategoride şu an haber yok.</string>
+    <string name="home_showing_saved">%1$s Kayıtlı haberler gösteriliyor.</string>
+    <string name="detail_not_found">Bu haber artık mevcut değil.</string>
+    <string name="detail_read_full">Haberin tamamını oku</string>
+    <string name="detail_no_browser">Bağlantıyı açacak bir uygulama bulunamadı.</string>
+</resources>

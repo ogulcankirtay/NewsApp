@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_retry">Tekrar dene</string>
+    <string name="error_no_connection">Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.</string>
+    <string name="error_invalid_credentials">Kullanıcı adı veya şifre hatalı.</string>
+    <string name="error_missing_api_key">Haber API anahtarı tanımlı değil. local.properties dosyasına gnews.apiKey ekleyip uygulamayı yeniden derleyin.</string>
+    <string name="error_invalid_api_key">Haber API\'si anahtarı kabul etmedi. local.properties içindeki gnews.apiKey değerini kontrol edin.</string>
+    <string name="error_quota_exceeded">Haber API\'sinin istek sınırına ulaşıldı. Daha sonra tekrar deneyin.</string>
+    <string name="error_server">Sunucuda bir sorun oluştu. Daha sonra tekrar deneyin.</string>
+</resources>
